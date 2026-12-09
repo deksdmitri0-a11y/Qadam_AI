@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e1d">
+<title>Қадам AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080e1d;color:#f4f6ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+ width:76px;background:#0c1425;
+ border-right:1px solid #202b40;
+ display:flex;flex-direction:column;align-items:center;
+ padding:20px 10px;gap:18px;
+}
+.logo{
+ width:46px;height:46px;border-radius:15px;
+ background:linear-gradient(135deg,#315de9,#974bff);
+ display:grid;place-items:center;
+ font-size:25px;font-weight:bold;
+}
+.nav{
+ width:46px;height:46px;border:0;border-radius:14px;
+ background:transparent;color:#91a2c2;font-size:21px;
+}
+.nav:hover,.nav.active{background:#1c2c4b;color:#8daaff}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{
+ height:72px;border-bottom:1px solid #202b40;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 25px;
+}
+.brand{font-size:19px;font-weight:bold}
+.brand span{color:#829cff}
+.profile{
+ width:38px;height:38px;border-radius:50%;
+ background:#293b62;display:grid;place-items:center;
+}
+.content{
+ width:100%;max-width:900px;margin:auto;
+ padding:45px 22px;flex:1;
+ display:flex;flex-direction:column;
+}
+.welcome{text-align:center;margin:auto 0 30px}
+.welcome h1{font-size:34px;margin:0 0 12px}
+.welcome h1 span{color:#8d9fff}
+.welcome p{color:#8e9bb4}
+.assistants{
+ display:grid;grid-template-columns:repeat(5,1fr);
+ gap:10px;margin:25px 0;
+}
+.assistant{
+ border:1px solid #273650;background:#111d32;
+ border-radius:15px;padding:15px 7px;
+ color:white;text-align:center;
+}
+.assistant.active{
+ border-color:#718bff;
+ background:#1a2a4b;
+}
+.assistant b{display:block;font-size:13px;margin-top:9px}
+.assistant small{color:#91a2c2;font-size:10px}
+.chat{
+ display:flex;flex-direction:column;gap:16px;
+ margin-bottom:20px;
+}
+.message{
+ max-width:85%;padding:15px 18px;
+ border-radius:17px;line-height:1.55;
+ white-space:pre-wrap;
+}
+.user{align-self:flex-end;background:#273f78}
+.ai{align-self:flex-start;background:#15233b}
+.composer{
+ background:#111d32;border:1px solid #334361;
+ border-radius:20px;padding:12px;
+ display:flex;gap:10px;align-items:center;
+}
+.composer input{
+ flex:1;min-width:0;background:transparent;
+ border:0;outline:0;color:white;padding:10px;
+}
+.send{
+ width:43px;height:43px;border:0;border-radius:13px;
+ background:linear-gradient(135deg,#4775ff,#9455ff);
+ color:white;font-size:20px;
+}
+.note{text-align:center;color:#667895;font-size:11px;margin-top:13px}
+@media(max-width:650px){
+ .sidebar{width:58px;padding:15px 5px}
+ .nav{width:42px;height:42px}
+ header{padding:0 14px;height:62px}
+ .content{padding:30px 13px}
+ .welcome h1{font-size:27px}
+ .assistants{grid-template-columns:repeat(2,1fr)}
+ .assistant:last-child{grid-column:span 2}
+ .message{max-width:95%}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="logo">Q</div>
+ <button class="nav active" title="Главная">⌂</button>
+ <button class="nav" title="Новый чат" onclick="newChat()">＋</button>
+ <button class="nav" title="История" onclick="showHistory()">◷</button>
+ <button class="nav" title="Память" onclick="showMemory()">◈</button>
+ <div style="flex:1"></div>
+ <button class="nav" title="Настройки">⚙</button>
+</aside>
+
+<main class="main">
+<header>
+ <div class="brand">Қадам <span>AI</span></div>
+ <div class="profile">Q</div>
+</header>
+
+<section class="content">
+
+<div class="welcome" id="welcome">
+ <h1>Привет! Я <span>Қадам AI</span></h1>
+ <p>Твой искусственный интеллект. С чего начнём?</p>
+</div>
+
+<div class="assistants">
+ <button class="assistant active" onclick="choose(this,'Assistant')">
+ 🧠<b>Assistant</b><small>Универсальный</small>
+ </button>
+ <button class="assistant" onclick="choose(this,'Study')">
+ 🎓<b>Study</b><small>Обучение</small>
+ </button>
+ <button class="assistant" onclick="choose(this,'Code')">
+ 💻<b>Code</b><small>Программирование</small>
+ </button>
+ <button class="assistant" onclick="choose(this,'Creative')">
+ 🎨<b>Creative</b><small>Творчество</small>
+ </button>
+ <button class="assistant" onclick="choose(this,'Research')">
+ 🔎<b>Research</b><small>Исследования</small>
+ </button>
+</div>
+
+<div class="chat" id="chat"></div>
+
+<div class="composer">
+ <input id="prompt" placeholder="Спроси что-нибудь у Қадам AI..."
+ onkeydown="if(event.key==='Enter')sendMessage()">
+ <button class="send" onclick="sendMessage()">➤</button>
+</div>
+<div class="note">Қадам AI Demo · Демонстрационный режим</div>
+
+</section>
+</main>
+</div>
+
+<script>
+let currentAssistant='Assistant';
+let history=JSON.parse(localStorage.getItem('qadam_history')||'[]');
+
+function choose(button,name){
+ currentAssistant=name;
+ document.querySelectorAll('.assistant').forEach(x=>x.classList.remove('active'));
+ button.classList.add('active');
+}
+
+function saveHistory(){
+ localStorage.setItem('qadam_history',JSON.stringify(history));
+}
+
+function addMessage(text,type){
+ const chat=document.getElementById('chat');
+ const item=document.createElement('div');
+ item.className='message '+type;
+ item.textContent=text;
+ chat.appendChild(item);
+}
+
+function sendMessage(){
+ const input=document.getElementById('prompt');
+ const text=input.value.trim();
+ if(!text)return;
+
+ document.getElementById('welcome').style.display='none';
+ addMessage(text,'user');
+ input.value='';
+
+ history.push({question:text,assistant:currentAssistant});
+ saveHistory();
+
+ addMessage(
+ 'Это демонстрационный режим Қадам AI. Настоящая модель ИИ ещё не подключена. Сейчас мы создаём интерфейс и готовим систему помощников.',
+ 'ai'
+ );
+}
+
+function newChat(){
+ document.getElementById('chat').innerHTML='';
+ document.getElementById('welcome').style.display='block';
+}
+
+function showHistory(){
+ alert('Сохранено сообщений: '+history.length);
+}
+
+function showMemory(){
+ alert('Раздел памяти будет подключён на следующем этапе.');
+}
+</script>
+</body>
+</html>
